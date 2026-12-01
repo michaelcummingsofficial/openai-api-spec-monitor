@@ -5374,6 +5374,10 @@ paths:
       summary: List evals
       description: |
         List evaluations for a project.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: after
           in: query
@@ -5522,17 +5526,14 @@ paths:
       tags:
         - Evals
       summary: Create eval
-      description: >
-        Create the structure of an evaluation that can be used to test a model's
-        performance.
+      description: |
+        Create the structure of an evaluation that can be used to test a model's performance.
+        An evaluation is a set of testing criteria and the config for a data source, which dictates the schema of the data used in the evaluation. After creating an evaluation, you can run it on different models and model parameters. We support several types of graders and datasources.
+        For more information, see the [Evals guide](https://developers.openai.com/api/docs/guides/evals).
 
-        An evaluation is a set of testing criteria and the config for a data
-        source, which dictates the schema of the data used in the evaluation.
-        After creating an evaluation, you can run it on different models and
-        model parameters. We support several types of graders and datasources.
-
-        For more information, see the [Evals
-        guide](https://developers.openai.com/api/docs/guides/evals).
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       requestBody:
         required: true
         content:
@@ -5726,6 +5727,10 @@ paths:
       summary: Get an eval
       description: |
         Get an evaluation by ID.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -5829,6 +5834,10 @@ paths:
       summary: Update an eval
       description: |
         Update certain properties of an evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -5954,6 +5963,10 @@ paths:
       summary: Delete an eval
       description: |
         Delete an evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -6031,6 +6044,10 @@ paths:
       summary: Get eval runs
       description: |
         Get a list of runs for an evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -6210,10 +6227,12 @@ paths:
       tags:
         - Evals
       summary: Create eval run
-      description: >
-        Kicks off a new run for a given evaluation, specifying the data source,
-        and what model configuration to use to test. The datasource will be
-        validated against the schema specified in the config of the evaluation.
+      description: |
+        Kicks off a new run for a given evaluation, specifying the data source, and what model configuration to use to test. The datasource will be validated against the schema specified in the config of the evaluation.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - in: path
           name: eval_id
@@ -6421,6 +6440,10 @@ paths:
       summary: Get an eval run
       description: |
         Get an evaluation run by ID.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -6634,6 +6657,10 @@ paths:
       summary: Delete eval run
       description: |
         Delete an eval run.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -6722,6 +6749,10 @@ paths:
       summary: Cancel eval run
       description: |
         Cancel an ongoing evaluation run.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -6925,6 +6956,10 @@ paths:
       summary: Get eval run output items
       description: |
         Get a list of output items for an evaluation run.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -7103,6 +7138,10 @@ paths:
       summary: Get an output item of an eval run
       description: |
         Get an evaluation run output item by ID.
+
+        Deprecated. OpenAI scheduled the shutdown of the Evals API for November 30, 2026.
+        [Migrate to Promptfoo](https://developers.openai.com/cookbook/examples/evaluation/moving-from-openai-evals-to-promptfoo).
+      deprecated: true
       parameters:
         - name: eval_id
           in: path
@@ -57100,6 +57139,8 @@ components:
           description: Caller phone number in E.164 format to use in the SIP From header.
           pattern: ^\+[1-9][0-9]{1,14}$
           example: "+14155550100"
+        audio_codec_preferences:
+          $ref: "#/components/schemas/LiveSIPAudioCodecPreferences"
       required:
         - provider_url
         - auth
@@ -60935,7 +60976,10 @@ components:
         - type: object
           description: |
             Reference to a prompt template and its variables.
-            [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+            This field is deprecated in favor of
+            [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+            OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           required:
             - id
           properties:
@@ -62106,6 +62150,7 @@ components:
         metadata:
           $ref: "#/components/schemas/Metadata"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
         input:
           type: array
@@ -65994,6 +66039,7 @@ components:
         metadata:
           $ref: "#/components/schemas/Metadata"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
         input:
           type: array
@@ -69115,6 +69161,7 @@ components:
           format: unixtime
           description: Expiration timestamp for the session, in seconds since epoch.
         prompt:
+          deprecated: true
           anyOf:
             - $ref: "#/components/schemas/Prompt"
             - type: "null"
@@ -69381,6 +69428,7 @@ components:
         truncation:
           $ref: "#/components/schemas/RealtimeTruncation"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
       required:
         - client_secret
@@ -69700,6 +69748,7 @@ components:
         truncation:
           $ref: "#/components/schemas/RealtimeTruncation"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
       required:
         - type
@@ -70258,6 +70307,7 @@ components:
         truncation:
           $ref: "#/components/schemas/RealtimeTruncation"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
       required:
         - type
@@ -74325,6 +74375,7 @@ components:
         tool_choice:
           $ref: "#/components/schemas/ToolChoiceParam"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/Prompt"
     ResponseQueuedEvent:
       type: object
@@ -89064,6 +89115,46 @@ components:
       type: integer
       minimum: 5
       maximum: 60
+    LiveSIPAudioCodecPreferences:
+      type: array
+      description: >-
+        Audio codec profiles to offer to the SIP provider, most preferred first.
+        Names are case-insensitive and each profile may appear only once. Omit
+        this field to offer all profiles in the order shown.
+
+
+        - `opus` offers Opus as `opus/48000/2` (48 kHz RTP clock, 2 channels).
+
+        - `PCMU` offers G.711 μ-law as `PCMU/8000` (8 kHz RTP clock, 1 channel).
+
+        - `PCMA` offers G.711 A-law as `PCMA/8000` (8 kHz RTP clock, 1 channel).
+
+        - `AMR-WB` offers octet-aligned AMR-WB, mode 2 at 12.65 kbit/s as
+        `AMR-WB/16000` (16 kHz RTP clock, 1 channel). SDP format parameters are
+        `max-red=0;mode-change-capability=2;mode-set=2;octet-align=1`.
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        pattern: ^([oO][pP][uU][sS]|[pP][cC][mM][uU]|[pP][cC][mM][aA]|[aA][mM][rR]-[wW][bB])$
+        not:
+          pattern: \s
+      not:
+        anyOf:
+          - contains:
+              pattern: ^[oO][pP][uU][sS]$
+            minContains: 2
+          - contains:
+              pattern: ^[pP][cC][mM][uU]$
+            minContains: 2
+          - contains:
+              pattern: ^[pP][cC][mM][aA]$
+            minContains: 2
+          - contains:
+              pattern: ^[aA][mM][rR]-[wW][bB]$
+            minContains: 2
+      example:
+        - PCMU
     session:
       type: object
       description: The newly created Live session. Use its ID for session controls and
@@ -92429,6 +92520,21 @@ components:
         - prompt
       title: Create video remix request
       description: Parameters for remixing an existing generated video.
+    TokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: "#/components/schemas/CyberAccessProgramEnum"
+          description: The Cyber mode to use when counting input tokens. Use the same mode
+            as your generation request. Supported values are `standard`,
+            `daybreak_blue`, and `daybreak_red`. If omitted, counting uses
+            Standard and does not automatically select a Daybreak mode from the
+            model or workspace access. Selecting a mode for counting does not
+            authorize generation or grant access to that mode. A generation
+            request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Access-program settings to use when counting input tokens.
     TruncationEnum:
       type: string
       enum:
@@ -92453,6 +92559,9 @@ components:
                 guide](https://developers.openai.com/api/docs/models) to browse
                 and compare available models.
             - type: "null"
+        access_programs:
+          $ref: "#/components/schemas/TokenCountAccessProgramsParam"
+          description: Access-program settings to use when counting input tokens.
         input:
           anyOf:
             - oneOf:
@@ -92732,6 +92841,7 @@ components:
       required:
         - id
         - object
+        - safety_identifier
         - output
         - created_at
         - usage
@@ -110014,6 +110124,9 @@ components:
                 guide](https://developers.openai.com/api/docs/models) to browse
                 and compare available models.
             - type: "null"
+        access_programs:
+          $ref: "#/components/schemas/BetaTokenCountAccessProgramsParam"
+          description: Access-program settings to use when counting input tokens.
         input:
           anyOf:
             - oneOf:
@@ -115819,6 +115932,27 @@ components:
       required:
         - role
         - content
+    BetaTokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: "#/components/schemas/BetaCyberAccessProgramEnum"
+          description: The Cyber mode to use when counting input tokens. Use the same mode
+            as your generation request. Supported values are `standard`,
+            `daybreak_blue`, and `daybreak_red`. If omitted, counting uses
+            Standard and does not automatically select a Daybreak mode from the
+            model or workspace access. Selecting a mode for counting does not
+            authorize generation or grant access to that mode. A generation
+            request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Access-program settings to use when counting input tokens.
+    BetaCyberAccessProgramEnum:
+      type: string
+      enum:
+        - standard
+        - daybreak_blue
+        - daybreak_red
     BetaCompactResponseMethodPublicBody:
       properties:
         model:
@@ -117805,6 +117939,7 @@ components:
       required:
         - id
         - object
+        - safety_identifier
         - output
         - created_at
         - usage
@@ -118912,12 +119047,6 @@ components:
       type: object
       required:
         - cyber
-    BetaCyberAccessProgramEnum:
-      type: string
-      enum:
-        - standard
-        - daybreak_blue
-        - daybreak_red
     BetaServiceTierResponses:
       anyOf:
         - type: string
@@ -118990,13 +119119,17 @@ components:
         tool_choice:
           $ref: "#/components/schemas/BetaToolChoiceParam"
         prompt:
+          deprecated: true
           $ref: "#/components/schemas/BetaPrompt"
     BetaPrompt:
       anyOf:
         - type: object
           description: |
             Reference to a prompt template and its variables.
-            [Learn more](https://developers.openai.com/api/docs/guides/text?api-mode=responses#version-prompts-in-code).
+
+            This field is deprecated in favor of
+            [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+            OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
           required:
             - id
           properties:
