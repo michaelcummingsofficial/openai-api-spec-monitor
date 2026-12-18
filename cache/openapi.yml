@@ -1048,12 +1048,15 @@ paths:
                   model: "gpt-4o-transcribe-diarize",
                   response_format: "diarized_json",
                   chunking_strategy: "auto",
-                  extra_body: {
-                    known_speaker_names: ["agent"],
-                    known_speaker_references: [`data:audio/wav;base64,${speakerRef}`],
-                  },
+                  known_speaker_names: ["agent"],
+                  known_speaker_references: [`data:audio/wav;base64,${speakerRef}`],
                 });
 
+
+                if (!("segments" in transcript) ||
+                !Array.isArray(transcript.segments)) {
+                  throw new Error("Expected a diarized transcript with speaker segments.");
+                }
 
                 console.log(transcript.segments);
             response: >
@@ -1333,7 +1336,7 @@ paths:
                     timestamp_granularities: ["word"]
                   });
 
-                  console.log(transcription.text);
+                  console.log(transcription.words);
                 }
 
                 main();
@@ -1365,7 +1368,11 @@ paths:
                 client.TranscribeAudio(audioFilePath, options);
 
 
-                Console.WriteLine($"{transcription.Text}");
+                foreach (TranscribedWord word in transcription.Words)
+
+                {
+                    Console.WriteLine($"{word.StartTime} - {word.EndTime}: {word.Word}");
+                }
             response: |
               {
                 "task": "transcribe",
@@ -1406,7 +1413,7 @@ paths:
                   timestamp_granularities=["segment"]
                 )
 
-                print(transcript.words)
+                print(transcript.segments)
               javascript: >
                 import fs from "fs";
 
@@ -1424,7 +1431,7 @@ paths:
                     timestamp_granularities: ["segment"]
                   });
 
-                  console.log(transcription.text);
+                  console.log(transcription.segments);
                 }
 
                 main();
@@ -1456,7 +1463,11 @@ paths:
                 client.TranscribeAudio(audioFilePath, options);
 
 
-                Console.WriteLine($"{transcription.Text}");
+                foreach (TranscribedSegment segment in transcription.Segments)
+
+                {
+                    Console.WriteLine($"{segment.StartTime} - {segment.EndTime}: {segment.Text}");
+                }
             response: >
               {
                 "task": "transcribe",
@@ -1627,11 +1638,18 @@ paths:
               );
 
 
-              AudioTranscription transcription =
-              client.TranscribeAudio(audioFilePath);
+              AudioTranslationOptions options = new()
+
+              {
+                  Prompt = "Translate the following speech into English.",
+              };
 
 
-              Console.WriteLine($"{transcription.Text}");
+              AudioTranslation translation =
+              client.TranslateAudio(audioFilePath, options);
+
+
+              Console.WriteLine(translation.Text);
           response: >
             {
               "text": "Hello, my name is Wolfgang and I come from Germany. Where are you heading today?"
@@ -9831,13 +9849,15 @@ paths:
                 });
 
 
-                // Save the image to a file
+                const imageBase64 = rsp.data?.[0]?.b64_json;
 
-                const image_base64 = rsp.data[0].b64_json;
+                if (!imageBase64) {
+                    throw new Error("No image data was returned.");
+                }
 
-                const image_bytes = Buffer.from(image_base64, "base64");
 
-                fs.writeFileSync("basket.png", image_bytes);
+                fs.writeFileSync("basket.png", Buffer.from(imageBase64,
+                "base64"));
           - title: Streaming
             request:
               curl: >
@@ -10015,11 +10035,14 @@ paths:
                 image_bytes = base64.b64decode(img.data[0].b64_json)
                 with open("output.png", "wb") as f:
                     f.write(image_bytes)
-              javascript: |
+              javascript: >
                 import OpenAI from "openai";
+
                 import { writeFile } from "fs/promises";
 
+
                 const client = new OpenAI();
+
 
                 const img = await client.images.generate({
                   model: "gpt-image-2.6-flare",
@@ -10028,8 +10051,16 @@ paths:
                   size: "1024x1024"
                 });
 
-                const imageBuffer = Buffer.from(img.data[0].b64_json, "base64");
-                await writeFile("output.png", imageBuffer);
+
+                const imageBase64 = img.data?.[0]?.b64_json;
+
+                if (!imageBase64) {
+                  throw new Error("No image data was returned.");
+                }
+
+
+                await writeFile("output.png", Buffer.from(imageBase64,
+                "base64"));
             response: |
               {
                 "created": 1713833628,
@@ -59823,9 +59854,7 @@ components:
           type: string
           description: |
             The type of the message input. Always set to `message`.
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           description: >
@@ -91857,8 +91886,10 @@ components:
                 - type: string
                 - type: string
                   enum:
+                    - aabha
                     - alloy
                     - ash
+                    - bailin
                     - ballad
                     - beacon
                     - bossa
@@ -91883,10 +91914,12 @@ components:
                     - nira
                     - noeul
                     - nuri
+                    - orkun
                     - pearl
                     - quartz
                     - ripple
                     - sage
+                    - sandeul
                     - shida
                     - shimmer
                     - sillage
@@ -91895,6 +91928,7 @@ components:
                     - verse
                     - vesper
                     - willow
+                    - yaz
             - $ref: "#/components/schemas/LiveCustomVoiceParam"
       required: []
     LiveClientDelegationParam:
@@ -93892,10 +93926,8 @@ components:
             - type: "null"
         object:
           type: string
-          enum:
-            - organization.costs.result
+          const: organization.costs.result
           default: organization.costs.result
-          x-stainless-const: true
         amount:
           $ref: "#/components/schemas/OrganizationCostAmountModel"
         line_item:
@@ -93966,10 +93998,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-            - bucket
+          const: bucket
           default: bucket
-          x-stainless-const: true
         start_time:
           type: integer
         end_time:
@@ -93988,10 +94018,8 @@ components:
       properties:
         object:
           type: string
-          enum:
-            - page
+          const: page
           default: page
-          x-stainless-const: true
         data:
           items:
             $ref: "#/components/schemas/PublicOrganizationCostBucketModel"
@@ -94640,9 +94668,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -104512,7 +104538,8 @@ components:
           type: string
           minLength: 1
           maxLength: 64
-          description: The ID of the skill created through `/v1/skills`.
+          description: A project skill ID from `/v1/skills`. Beta agent environments also
+            accept OpenAI skills by ID, such as `openai/diagnose-ci-jobs`.
         version:
           type:
             - string
@@ -104525,7 +104552,7 @@ components:
         - type
         - skill_id
       additionalProperties: false
-      description: References a skill uploaded through the Skills API.
+      description: References a skill by ID.
     InlineCapabilitySourceParamBase64:
       type: object
       properties:
@@ -105481,7 +105508,7 @@ components:
         - name
         - description
       additionalProperties: false
-      description: A skill installed from the Skills API.
+      description: A skill installed by reference.
     HostedSkillResourceInline:
       type: object
       properties:
@@ -108416,6 +108443,141 @@ components:
         - has_more
       additionalProperties: false
       description: A page of Agents API resources, with IDs for retrieving additional pages.
+    AgentEnvironmentResourceNone:
+      type: object
+      properties:
+        type:
+          type: string
+          const: none
+          default: none
+          description: The type of the object. Always `none`.
+      required:
+        - type
+      additionalProperties: false
+      description: Sessions run without a sandbox.
+    AgentEnvironmentSkillResourceSkillReference:
+      type: object
+      properties:
+        type:
+          type: string
+          const: skill_reference
+          default: skill_reference
+          description: The type of the object. Always `skill_reference`.
+        skill_id:
+          type: string
+          minLength: 0
+          description: The referenced skill ID.
+        version:
+          type:
+            - string
+            - "null"
+          minLength: 0
+          description: A version number, `latest`, or null to use the default version.
+      required:
+        - type
+        - skill_id
+        - version
+      additionalProperties: false
+      description: A project skill or a skill published by OpenAI.
+    AgentEnvironmentSkillResource:
+      oneOf:
+        - $ref: "#/components/schemas/AgentEnvironmentSkillResourceSkillReference"
+      discriminator:
+        propertyName: type
+        mapping:
+          skill_reference: "#/components/schemas/AgentEnvironmentSkillResourceSkillReference"
+      x-oai-discriminator-values:
+        - skill_reference
+      description: A skill resolved when the session starts.
+    SetupCommandResource:
+      type: object
+      properties:
+        command:
+          type: string
+          minLength: 0
+          maxLength: 65536
+          description: The shell command to execute.
+        cwd:
+          type:
+            - string
+            - "null"
+          minLength: 0
+          maxLength: 4096
+          description: The working directory, or null to use the default of `/workspace`.
+      required:
+        - command
+        - cwd
+      additionalProperties: false
+      description: A setup command published by OpenAI.
+    AgentEnvironmentResourceOpenaiHosted:
+      type: object
+      properties:
+        type:
+          type: string
+          const: openai_hosted
+          default: openai_hosted
+          description: The type of the object. Always `openai_hosted`.
+        container_size:
+          anyOf:
+            - $ref: "#/components/schemas/ContainerSizeResource"
+            - type: "null"
+          description: The CPU and memory tier, or null to use the project default.
+        packages:
+          $ref: "#/components/schemas/EnvironmentPackagesResource"
+          description: Packages installed before setup commands run.
+        network:
+          anyOf:
+            - $ref: "#/components/schemas/NetworkPolicyResource"
+            - type: "null"
+          description: Network access after setup, or null to use the session default.
+        desktop:
+          anyOf:
+            - $ref: "#/components/schemas/DesktopResource"
+            - type: "null"
+          description: Desktop provisioning, when configured.
+        skills:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/AgentEnvironmentSkillResource"
+          minItems: 0
+          maxItems: 200
+          description: Skill references in order, or null if any skill uses a private
+            inline archive.
+        setup_commands:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/SetupCommandResource"
+          minItems: 0
+          maxItems: 16
+          description: All setup commands for an agent published by OpenAI, or null for a
+            project agent.
+      required:
+        - type
+        - container_size
+        - packages
+        - network
+        - desktop
+        - setup_commands
+      additionalProperties: false
+      description: Sessions start in a fresh OpenAI-hosted sandbox.
+    AgentEnvironmentResource:
+      oneOf:
+        - $ref: "#/components/schemas/AgentEnvironmentResourceNone"
+        - $ref: "#/components/schemas/AgentEnvironmentResourceOpenaiHosted"
+      discriminator:
+        propertyName: type
+        mapping:
+          none: "#/components/schemas/AgentEnvironmentResourceNone"
+          openai_hosted: "#/components/schemas/AgentEnvironmentResourceOpenaiHosted"
+      x-oai-discriminator-values:
+        - none
+        - openai_hosted
+      description: The agent's default environment, without private setup commands,
+        variables or file contents.
     PersistedAgentToolResourceFunction:
       type: object
       properties:
@@ -108809,6 +108971,11 @@ components:
             minLength: 0
           minProperties: 0
           description: Custom string key-value pairs attached to the agent.
+        default_environment:
+          anyOf:
+            - $ref: "#/components/schemas/AgentEnvironmentResource"
+            - type: "null"
+          description: The agent's default environment, or null if no default is saved.
         model:
           type: string
           minLength: 0
@@ -108861,7 +109028,7 @@ components:
         - tools
         - multi_agent
       additionalProperties: false
-      description: A reusable agent scoped to the caller's project.
+      description: A reusable agent saved in your project or published by OpenAI.
     AgentListResource:
       type: object
       properties:
@@ -108902,6 +109069,133 @@ components:
         - has_more
       additionalProperties: false
       description: A page of Agents API resources, with IDs for retrieving additional pages.
+    AgentEnvironmentParamNone:
+      type: object
+      properties:
+        type:
+          type: string
+          const: none
+          default: none
+          description: The type of the object. Always `none`.
+      required:
+        - type
+      additionalProperties: false
+      description: Run without a sandbox.
+    AgentEnvironmentParamOpenaiHosted:
+      type: object
+      properties:
+        type:
+          type: string
+          const: openai_hosted
+          default: openai_hosted
+          description: The type of the object. Always `openai_hosted`.
+        packages:
+          anyOf:
+            - $ref: "#/components/schemas/EnvironmentPackagesParam"
+            - type: "null"
+          description: Packages to install in the environment. Defaults to empty package
+            lists.
+        setup_commands:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/SetupCommandParam"
+          minItems: 0
+          maxItems: 16
+          description: Ordered, confidential setup commands. Command bodies are never
+            returned.
+        network:
+          anyOf:
+            - $ref: "#/components/schemas/NetworkPolicyParam"
+            - type: "null"
+          description: Network access policy for the environment. If omitted, the API
+            version determines whether network access is enabled or disabled.
+        desktop:
+          anyOf:
+            - $ref: "#/components/schemas/DesktopParam"
+            - type: "null"
+          description: Desktop provisioning. Omission or null inherits the template
+            setting, or defaults to disabled.
+        env:
+          type:
+            - object
+            - "null"
+          additionalProperties:
+            type: string
+            minLength: 0
+            maxLength: 1048576
+          propertyNames:
+            type: string
+            minLength: 1
+            maxLength: 256
+          minProperties: 0
+          maxProperties: 1024
+          description: Environment variables made available to the agent.
+        capability_directories:
+          type:
+            - array
+            - "null"
+          items:
+            type: string
+            minLength: 0
+            maxLength: 1048576
+          minItems: 0
+          maxItems: 16384
+          description: Directories that contain capabilities exposed to the agent.
+            Defaults to an empty list.
+        skills:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/HostedSkillParam"
+          minItems: 0
+          maxItems: 200
+          description: Skills referenced by ID or provided as inline ZIP archives.
+            Defaults to an empty list.
+        plugins:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/HostedPluginParam"
+          minItems: 0
+          maxItems: 32
+          description: Plugins provided as inline ZIP archives. Defaults to an empty list.
+        files:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/HostedEnvironmentFileParam"
+          minItems: 0
+          maxItems: 50
+          description: Files available before the agent starts. Defaults to an empty list.
+        container_size:
+          anyOf:
+            - $ref: "#/components/schemas/ContainerSizeParam"
+            - type: "null"
+          description: The container size. Omit or pass null to inherit the saved size or
+            use the project default.
+      required:
+        - type
+      additionalProperties: false
+      description: Provision a new OpenAI-hosted sandbox for each session.
+    AgentEnvironmentParam:
+      oneOf:
+        - $ref: "#/components/schemas/AgentEnvironmentParamNone"
+        - $ref: "#/components/schemas/AgentEnvironmentParamOpenaiHosted"
+      discriminator:
+        propertyName: type
+        mapping:
+          none: "#/components/schemas/AgentEnvironmentParamNone"
+          openai_hosted: "#/components/schemas/AgentEnvironmentParamOpenaiHosted"
+      x-oai-discriminator-values:
+        - none
+        - openai_hosted
+      description: An agent's default execution environment or an override for a
+        single session.
     ExperimentalConfigParam:
       type: object
       properties:
@@ -109297,6 +109591,12 @@ components:
     CreateAgentParams:
       type: object
       properties:
+        default_environment:
+          anyOf:
+            - $ref: "#/components/schemas/AgentEnvironmentParam"
+            - type: "null"
+          description: The default environment for new sessions. Omit it to choose an
+            environment at session creation.
         experimental:
           $ref: "#/components/schemas/ExperimentalConfigParam"
           default:
@@ -109431,6 +109731,15 @@ components:
             - $ref: "#/components/schemas/CompactionParam"
             - type: "null"
           description: Context compaction settings.
+        default_environment:
+          anyOf:
+            - $ref: "#/components/schemas/AgentEnvironmentParam"
+            - type: "null"
+          description: Change the default environment for future sessions. Omit to keep it
+            or pass null to remove it. With the same environment type, omitted
+            or null fields keep their saved values. Each supplied value replaces
+            the whole field. Supplying `env` replaces even the variables hidden
+            by GET. Changing the type replaces the whole environment.
         metadata:
           type:
             - object
@@ -110285,6 +110594,116 @@ components:
         - limit
       additionalProperties: false
       description: Sets the session-wide limit without changing recorded spend.
+    BetaSessionAgentParam:
+      type: object
+      properties:
+        experimental:
+          $ref: "#/components/schemas/ExperimentalConfigOverridesParam"
+          default: {}
+          description: Experimental settings to merge by key. Omitted settings keep their
+            current values.
+        model:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+          description: The model to use for the agent. The requested model name is
+            preserved.
+        reasoning:
+          anyOf:
+            - $ref: "#/components/schemas/ReasoningParam"
+            - type: "null"
+          description: Configuration for model reasoning. Omit to keep the current
+            settings; pass `null` to reset to the model's default effort.
+        text:
+          anyOf:
+            - $ref: "#/components/schemas/TextParam"
+            - type: "null"
+          description: Configuration for text generated by the agent.
+        service_tier:
+          anyOf:
+            - $ref: "#/components/schemas/ServiceTierParam"
+            - type: "null"
+          description: The service tier used for model requests.
+        instructions:
+          type:
+            - string
+            - "null"
+          minLength: 0
+          maxLength: 1048576
+          description: Additional instructions appended to the agent's default base
+            instructions. Omit to leave unchanged.
+        multi_agent:
+          anyOf:
+            - $ref: "#/components/schemas/MultiAgentConfigCurrentParam"
+            - type: "null"
+            - $ref: "#/components/schemas/MultiAgentConfigResource"
+          description: Configuration for creating and coordinating subagents.
+        compaction:
+          anyOf:
+            - $ref: "#/components/schemas/CompactionParam"
+            - type: "null"
+          description: Context compaction settings.
+        tools:
+          type:
+            - array
+            - "null"
+          items:
+            $ref: "#/components/schemas/AgentToolConfigParam"
+          minItems: 0
+          maxItems: 16384
+          description: Tools available to the agent. Omit to inherit, or pass null to
+            clear them. The resolved tool list must fit within 8 MiB (8,388,608
+            bytes) of compact UTF-8 JSON.
+        default_environment:
+          anyOf:
+            - $ref: "#/components/schemas/AgentEnvironmentParam"
+            - type: "null"
+          description: Settings for this session. Omit or pass null to use the agent's
+            defaults. With the same environment type, omitted or null fields
+            keep their saved values. Each supplied value replaces the whole
+            field, including all packages or all environment variables. Changing
+            the type replaces the whole environment.
+        id:
+          type: string
+          minLength: 0
+          maxLength: 64
+          description: The ID returned by GET. Include `object` and omit `agent_id` when
+            using this form.
+        object:
+          type: string
+          const: agent
+          description: Always `agent` when passing an agent returned by GET.
+        name:
+          type:
+            - string
+            - "null"
+          minLength: 0
+          maxLength: 128
+          description: Ignored when passing an agent returned by GET.
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+            minLength: 0
+            maxLength: 512
+          propertyNames:
+            type: string
+            minLength: 1
+            maxLength: 64
+          minProperties: 0
+          maxProperties: 16
+          description: Agent metadata is ignored. Pass session metadata at the top level.
+        created_at:
+          type: integer
+          format: int64
+          description: Ignored when passing an agent returned by GET.
+        updated_at:
+          type: integer
+          format: int64
+          description: Ignored when passing an agent returned by GET.
+      additionalProperties: false
+      description: Inline settings, overrides for an agent ID, or an edited agent
+        returned by GET. Changes apply only to the new session.
     SessionFunctionParamFunctionCall:
       type: object
       properties:
@@ -110573,8 +110992,11 @@ components:
       properties:
         environment:
           $ref: "#/components/schemas/EnvironmentParam"
-          description: An inline execution environment or a reference to an environment
-            template.
+          description: An execution environment or template for this session. Omit to use
+            the agent's default environment. When overriding that default inline
+            with the same type, omitted or null fields keep their saved values.
+            Each supplied value replaces the whole field. Supply at most one of
+            `environment` and `agent.default_environment`.
         events:
           type:
             - array
@@ -110618,16 +111040,16 @@ components:
           description: Up to 16 string key-value pairs, with keys up to 64 and values up
             to 512 characters. Omission or null defaults to an empty map.
         agent:
-          $ref: "#/components/schemas/SessionAgentConfigParam"
-          description: Agent configuration. With `agent_id`, supplied fields override the
-            saved agent for this session. Without `agent_id`, `model` is
-            required.
+          $ref: "#/components/schemas/BetaSessionAgentParam"
+          description: Pass an inline agent with a model, overrides alongside `agent_id`,
+            or an edited agent returned by GET. Changes apply only to this
+            session.
         agent_id:
           type: string
           minLength: 0
           maxLength: 64
-          description: The ID of a saved reusable agent. Omit `agent` to use its
-            configuration unchanged.
+          description: The ID of an agent saved in your project or published by OpenAI.
+            Omit `agent` to use its settings unchanged.
         vault_ids:
           type:
             - array
@@ -110666,8 +111088,6 @@ components:
         stream_options:
           $ref: "#/components/schemas/SessionStreamOptionsParam"
           description: Options for the event stream. Only allowed when `stream` is `true`.
-      required:
-        - environment
       additionalProperties: false
       description: Parameters for creating a Managed Agents session.
     SessionEventAgentSessionOutcomeSet:
@@ -116985,6 +117405,10 @@ components:
           description: The ID of the Responses API response associated with a Responses
             delegation. Omitted for client delegations.
           type: string
+        video_frame_count:
+          description: Number of camera frames sent in session.delegation.video.delta
+            events for this client delegation. Omitted when there are no frames.
+          type: integer
       required:
         - id
         - type
@@ -117039,6 +117463,77 @@ components:
             id: del_abc123
             type: delegation
             target: client
+    LiveDelegationVideoDelta:
+      description: A chunk of a camera frame for client-owned work. Follows
+        session.delegation.created. Concatenate the deltas for each frame in
+        chunk order and decode as base64.
+      example:
+        type: session.delegation.video.delta
+        event_id: evt_video_001
+        delegation_id: del_abc123
+        frame_index: 0
+        offset_ms: 3400
+        mime_type: image/jpeg
+        chunk_index: 0
+        chunk_count: 1
+        delta: /9j/2Q==
+      type: object
+      properties:
+        event_id:
+          description: The unique ID of the Live server event.
+          type: string
+        client_event_id:
+          description: The event_id of the client command associated with this server
+            event, when supplied.
+          type: string
+        type:
+          default: session.delegation.video.delta
+          x-stainless-const: true
+          type: string
+          enum:
+            - session.delegation.video.delta
+        delegation_id:
+          description: The client delegation ID.
+          type: string
+        frame_index:
+          description: Zero-based frame index in this delegation.
+          type: integer
+        offset_ms:
+          description: Frame time in milliseconds on the media timeline.
+          type: integer
+        mime_type:
+          description: Image media type, image/jpeg or image/png.
+          type: string
+        chunk_index:
+          description: Zero-based chunk index within this frame.
+          type: integer
+        chunk_count:
+          description: Total chunks in this frame.
+          type: integer
+        delta:
+          description: Chunk of the base64-encoded image.
+          type: string
+      required:
+        - event_id
+        - type
+        - delegation_id
+        - frame_index
+        - offset_ms
+        - mime_type
+        - chunk_index
+        - chunk_count
+        - delta
+      x-oaiMeta:
+        example:
+          type: session.delegation.video.delta
+          event_id: evt_video_001
+          delegation_id: del_abc123
+          frame_index: 0
+          offset_ms: 3400
+          mime_type: image/jpeg
+          chunk_index: 0
+          chunk_count: 1
+          delta: /9j/2Q==
     LiveDecisionCompleted:
       type: object
       properties:
@@ -118137,6 +118632,7 @@ components:
         - $ref: "#/components/schemas/LiveInputTranscriptDelta"
         - $ref: "#/components/schemas/LiveOutputTranscriptDelta"
         - $ref: "#/components/schemas/LiveDelegationCreated"
+        - $ref: "#/components/schemas/LiveDelegationVideoDelta"
         - $ref: "#/components/schemas/LiveDecisionEvent"
         - $ref: "#/components/schemas/LiveDecisionItemCreated"
         - $ref: "#/components/schemas/LiveDecisionItemDeleted"
@@ -118237,9 +118733,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer_reference
-          x-stainless-const: true
+          const: content_part_buffer_reference
         buffer_id:
           type: string
           maxLength: 32
@@ -118269,9 +118763,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -118306,9 +118798,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - input_audio
-          x-stainless-const: true
+          const: input_audio
         format:
           $ref: "#/components/schemas/InputAudioFormat"
       additionalProperties: false
@@ -118329,9 +118819,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.create
-          x-stainless-const: true
+          const: content_part_buffer.create
         buffer_id:
           type: string
           maxLength: 32
@@ -118374,9 +118862,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.append
-          x-stainless-const: true
+          const: content_part_buffer.append
         buffer_id:
           type: string
           maxLength: 32
@@ -118424,9 +118910,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.delete
-          x-stainless-const: true
+          const: content_part_buffer.delete
         buffer_id:
           type: string
           maxLength: 32
@@ -118541,9 +119025,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.created
-          x-stainless-const: true
+          const: content_part_buffer.created
         buffer_id:
           type: string
           maxLength: 32
@@ -118569,9 +119051,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.appended
-          x-stainless-const: true
+          const: content_part_buffer.appended
         buffer_id:
           type: string
           maxLength: 32
@@ -118594,9 +119074,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.deleted
-          x-stainless-const: true
+          const: content_part_buffer.deleted
         buffer_id:
           type: string
           maxLength: 32
@@ -125862,9 +126340,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -128105,9 +128581,7 @@ components:
           type: string
           description: |
             The type of the message input. Always set to `message`.
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           description: >
@@ -133053,9 +133527,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - message
-          x-stainless-const: true
+          const: message
         role:
           type: string
           enum:
@@ -133095,9 +133567,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer_reference
-          x-stainless-const: true
+          const: content_part_buffer_reference
         buffer_id:
           type: string
           maxLength: 32
@@ -133139,9 +133609,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.deleted
-          x-stainless-const: true
+          const: content_part_buffer.deleted
         buffer_id:
           type: string
           maxLength: 32
@@ -133160,9 +133628,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.appended
-          x-stainless-const: true
+          const: content_part_buffer.appended
         buffer_id:
           type: string
           maxLength: 32
@@ -133185,9 +133651,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.created
-          x-stainless-const: true
+          const: content_part_buffer.created
         buffer_id:
           type: string
           maxLength: 32
@@ -133213,9 +133677,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - input_audio
-          x-stainless-const: true
+          const: input_audio
         format:
           $ref: "#/components/schemas/BetaInputAudioFormat"
       additionalProperties: false
@@ -133236,9 +133698,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.delete
-          x-stainless-const: true
+          const: content_part_buffer.delete
         buffer_id:
           type: string
           maxLength: 32
@@ -133261,9 +133721,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.append
-          x-stainless-const: true
+          const: content_part_buffer.append
         buffer_id:
           type: string
           maxLength: 32
@@ -133311,9 +133769,7 @@ components:
       properties:
         type:
           type: string
-          enum:
-            - content_part_buffer.create
-          x-stainless-const: true
+          const: content_part_buffer.create
         buffer_id:
           type: string
           maxLength: 32
